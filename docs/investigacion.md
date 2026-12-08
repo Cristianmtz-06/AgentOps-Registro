@@ -1,275 +1,432 @@
 # Investigación: Registro en AgentOps
 
-## 1. Introducción
+# 1. Introducción
 
-AgentOps comprende prácticas, herramientas y procesos para administrar el ciclo de vida de los agentes de inteligencia artificial. Su propósito es facilitar el desarrollo, evaluación, despliegue y mantenimiento de estos agentes de forma organizada, segura y eficiente.
+La evolución de los sistemas basados en Inteligencia Artificial Agéntica ha generado la necesidad de establecer mecanismos que permitan administrar de forma segura, controlada y reproducible los componentes que participan en la operación de agentes.
 
-Dentro de AgentOps, el Registro (Registry) es un componente encargado de almacenar, organizar, versionar y distribuir artefactos utilizados por los agentes inteligentes. Estos artefactos pueden incluir imágenes de contenedores, dependencias, configuraciones y componentes necesarios para ejecutar las aplicaciones.
+Dentro del marco de AgentOps, el componente denominado Registro (Registry) constituye un elemento fundamental para garantizar la publicación, versionamiento, almacenamiento, distribución, trazabilidad e integridad de los artefactos utilizados por los agentes.
 
-Un registro permite centralizar los componentes del proyecto y recuperarlos cuando sea necesario. Esto facilita la administración de versiones, la reutilización de recursos y la implementación de aplicaciones en diferentes ambientes.
-
-En esta investigación se analizan dos herramientas de código abierto: Docker Registry** y Harbor. También se justifica la selección de Docker Registry para desarrollar una propuesta de almacenamiento y distribución de imágenes mediante Docker Compose en un ambiente controlado.
+El registro no debe entenderse únicamente como un repositorio de imágenes de contenedores. En arquitecturas modernas también participa en la administración de agentes, modelos, configuraciones, políticas, dependencias y metadatos que permiten el funcionamiento coordinado de ecosistemas compuestos por múltiples agentes interoperables.
 
 ---
 
-## 2. Objetivo general
+# 2. Contexto de AgentOps
 
-Investigar herramientas de código abierto que permitan implementar un Registro dentro de una arquitectura AgentOps para almacenar, organizar y distribuir imágenes de contenedores, considerando la seguridad, disponibilidad, trazabilidad y operación en ambientes aislados.
+AgentOps es una disciplina que busca proporcionar mecanismos para administrar el ciclo de vida completo de agentes inteligentes.
 
----
+Dentro de AgentOps existen diferentes áreas:
 
-## 3. Objetivos específicos
+- Seguridad
+- Gobernanza
+- Trazabilidad
+- Evaluación
+- Identidad
+- Observabilidad
+- Catálogo
+- Registro
+- Administración del ciclo de vida
+- Cumplimiento normativo
 
-1. Comprender la función del Registro dentro de AgentOps.
-2. Identificar los beneficios de centralizar artefactos.
-3. Investigar herramientas de código abierto para administrar registros de contenedores.
-4. Comparar las características de Docker Registry y Harbor.
-5. Justificar la selección de una herramienta para el proyecto.
-6. Identificar los requisitos necesarios para utilizar un registro en un ambiente sin conexión a Internet.
-7. Analizar las medidas de seguridad que permiten proteger los artefactos almacenados.
-
----
-
-## 4. ¿Qué es el Registro en AgentOps?
-
-El Registro es un componente que permite almacenar y distribuir artefactos necesarios para ejecutar aplicaciones y agentes inteligentes.
-
-Por ejemplo, un agente puede utilizar una aplicación empaquetada dentro de una imagen de contenedor, junto con sus bibliotecas y dependencias. El registro permite conservar esa imagen para recuperarla posteriormente sin tener que construirla nuevamente en cada equipo.
-
-En el caso de los contenedores, Docker Registry permite almacenar y distribuir imágenes utilizando una API de registro. Su implementación de código abierto forma parte del proyecto Distribution y es compatible con los estándares de distribución de imágenes OCI.
-
-El Registro no ejecuta directamente los agentes ni sustituye todas las funciones de AgentOps. Su función principal es conservar y distribuir los artefactos que otros componentes necesitan.
-
-**Documentación:**  
-<https://distribution.github.io/distribution/>
+El componente de Registro está estrechamente relacionado con los demás dominios porque proporciona un repositorio confiable para almacenar los elementos utilizados por los agentes.
 
 ---
 
-## 5. Importancia del Registro en AgentOps
+# 3. Definición de Registro en AgentOps
 
-El Registro ayuda a mantener organizados los componentes utilizados durante el desarrollo y la operación de agentes inteligentes.
+El Registro en AgentOps es el repositorio donde se publican, versionan y custodian:
 
-### 5.1. Centralización de artefactos
+- Agentes
+- Artefactos ejecutables
+- Configuraciones
+- Prompts e instrucciones
+- Modelos de IA
+- Dependencias
+- Políticas
+- Evaluaciones
+- Firmas digitales
+- Metadatos
 
-Permite almacenar imágenes en un repositorio centralizado, evitando que los integrantes de un equipo tengan que obtenerlas desde diferentes ubicaciones.
+Su objetivo es garantizar:
 
-### 5.2. Control de versiones
-
-Las imágenes pueden identificarse mediante etiquetas, como `agente:v1` y `agente:v2`, para distinguir diferentes versiones de una aplicación.
-
-Las etiquetas pueden cambiar de referencia, por lo que es recomendable registrar también el digest de la imagen cuando se necesita identificar exactamente un artefacto.
-
-### 5.3. Reproducibilidad
-
-Permite recuperar una imagen previamente almacenada para ejecutar la misma versión de una aplicación en otro ambiente. La reproducción completa también depende de las configuraciones y demás dependencias del sistema.
-
-### 5.4. Disponibilidad
-
-Un registro privado permite recuperar imágenes desde una infraestructura propia, reduciendo la dependencia de servicios externos durante los despliegues.
-
-### 5.5. Trazabilidad
-
-Facilita identificar qué imagen se utilizó y qué versión fue publicada. Para una trazabilidad completa, esta información debe complementarse con registros de actividad, responsables y documentación de cambios.
-
-### 5.6. Reutilización
-
-Las imágenes almacenadas pueden utilizarse en diferentes equipos y ambientes compatibles, reduciendo la necesidad de repetir procesos de construcción.
-
-### 5.7. Trabajo sin conexión a Internet
-
-Cuando las imágenes y las dependencias necesarias se encuentran almacenadas localmente, el registro puede utilizarse en un ambiente aislado. Sin embargo, es necesario preparar y transferir previamente todos los recursos requeridos.
+- Integridad
+- Procedencia
+- Versionamiento
+- Compatibilidad
+- Despliegue reproducible
+- Reversión de versiones
+- Promoción entre ambientes
+- Automatización de aprobaciones
 
 ---
 
-## 6. Relación con otros componentes de AgentOps
+# 4. Relación con MCP y A2A
 
-| Componente | Relación con el Registro |
-|------------|-------------------------|
-| Seguridad | Ayuda a centralizar los artefactos que deben protegerse. |
-| Gobernanza | Facilita establecer reglas para publicar y utilizar imágenes. |
-| Trazabilidad | Permite identificar las versiones utilizadas. |
-| Evaluación | Conserva imágenes específicas para realizar pruebas. |
-| Identidad | Puede integrarse con mecanismos de autenticación y autorización. |
-| Observabilidad | Puede complementarse con registros de actividad y métricas. |
-| Catálogo | Facilita organizar y localizar imágenes mediante nombres y etiquetas. |
-| Registro | Almacena y distribuye imágenes y otros artefactos compatibles. |
-| Ciclo de vida | Facilita distribuir versiones entre desarrollo, pruebas y producción. |
-| Cumplimiento normativo | Puede aportar información sobre procedencia y versiones de los artefactos. |
+## MCP (Model Context Protocol)
 
-Estas funciones no están incluidas automáticamente en un registro básico. Algunas requieren herramientas complementarias.
+MCP es un protocolo que permite que los agentes accedan a herramientas, servicios y datos externos de forma estandarizada.
 
----
+Ejemplos:
 
-## 7. Herramientas Open Source para Registro
+- Bases de datos
+- Sistemas estadísticos
+- Servicios geográficos
+- APIs institucionales
+- Documentos
 
-### 7.1. Docker Registry
+Un servidor MCP proporciona capacidades que pueden ser utilizadas por múltiples agentes.
 
-Docker Registry es una herramienta de código abierto que permite almacenar y distribuir imágenes de contenedores. Puede ejecutarse como un servicio dentro de un contenedor y utilizar almacenamiento persistente para conservar las imágenes.
+## A2A (Agent-to-Agent)
 
-Entre sus características se encuentran:
+Agent-to-Agent es una arquitectura donde múltiples agentes cooperan e intercambian información utilizando protocolos estandarizados.
 
-1. Almacenamiento de imágenes de contenedores.
-2. Distribución mediante los comandos `docker push` y `docker pull`.
-3. Organización de imágenes mediante repositorios y etiquetas.
-4. Almacenamiento persistente.
-5. Posibilidad de configurarse mediante Docker Compose.
-6. Uso en redes locales y ambientes privados.
-7. Posibilidad de configurar autenticación y TLS.
+Dentro de A2A los agentes necesitan:
 
-Su principal ventaja es la sencillez de instalación y configuración. Sin embargo, la instalación básica no incluye una interfaz gráfica avanzada ni un escáner integrado de vulnerabilidades.
+- Descubrir otros agentes.
+- Conocer sus capacidades.
+- Identificar versiones compatibles.
+- Localizar endpoints de comunicación.
 
-**Documentación:**  
-<https://distribution.github.io/distribution/>
+Por esta razón aparece el concepto de A2A Registry.
 
-### 7.2. Harbor
+Un A2A Registry es un directorio centralizado donde los agentes publican sus capacidades y donde otros agentes pueden descubrirlas.
 
-Harbor es una plataforma de código abierto para almacenar, administrar y proteger imágenes de contenedores y otros artefactos compatibles.
+## Relación entre Registro, MCP y A2A
 
-Sus principales características son:
+Los componentes no son excluyentes.
 
-1. Interfaz web de administración.
-2. Gestión de usuarios, proyectos y permisos.
-3. Control de acceso basado en roles.
-4. Escaneo de vulnerabilidades mediante herramientas compatibles.
-5. Auditoría de operaciones.
-6. Replicación entre registros.
-7. Políticas de conservación de artefactos.
-8. Integración con mecanismos de autenticación.
+Ejemplo:
 
-Harbor resulta apropiado para organizaciones que necesitan mayores controles de administración y seguridad. Su instalación es más compleja y requiere más recursos que un registro básico.
+1. Un agente se registra en un A2A Registry.
+2. El A2A Registry publica sus capacidades.
+3. Otro agente descubre dichas capacidades.
+4. El artefacto del agente se almacena en un Container Registry.
+5. El agente utiliza herramientas ofrecidas por MCP Servers.
 
-**Documentación:**  
-<https://goharbor.io/docs/>
+Por lo tanto:
+
+**A2A Registry, MCP Server y Container Registry son componentes complementarios.**
 
 ---
 
-## 8. Comparación de herramientas
+# 5. Tipos de Registry
 
-| Característica | Docker Registry | Harbor |
-|---------------|----------------|---------|
-| Código abierto | Sí | Sí |
-| Almacenamiento de imágenes | Sí | Sí |
-| Instalación básica | Sencilla | Más compleja |
-| Interfaz web de administración | No incluida en la instalación básica | Sí |
-| Gestión avanzada de usuarios | Requiere configuración adicional | Sí |
-| Escaneo de vulnerabilidades | Requiere herramientas complementarias | Compatible con escáneres integrados |
-| Auditoría avanzada | Requiere herramientas complementarias | Sí |
-| Replicación administrada | Requiere herramientas complementarias | Sí |
-| Consumo de recursos | Generalmente menor | Generalmente mayor |
-| Adecuación para un laboratorio inicial | Alta | Alta, si se necesitan funciones avanzadas |
+## 5.1 Container Registry
 
-### 8.1. Ventajas de Docker Registry
+Almacena imágenes de contenedores.
 
-1. Fácil instalación.
-2. Bajo consumo de recursos en una configuración básica.
-3. Integración con Docker.
-4. Almacenamiento local de imágenes.
-5. Compatibilidad con Docker Compose.
-6. Adecuado para prácticas académicas.
+Ejemplos:
 
-### 8.2. Desventajas de Docker Registry
+- Docker Registry
+- Harbor
+- GitHub Container Registry
+- Amazon ECR
 
-1. No incluye una interfaz gráfica avanzada.
-2. Requiere configuración adicional para proteger el acceso.
-3. No incorpora un escáner de vulnerabilidades en la instalación básica.
-4. La administración avanzada de usuarios necesita componentes complementarios.
+### Ventajas
 
-### 8.3. Ventajas de Harbor
+- Distribución de imágenes
+- Versionamiento
+- Integración con Docker
+- Integración con Kubernetes
 
-1. Interfaz web de administración.
-2. Gestión de usuarios y permisos.
-3. Escaneo de vulnerabilidades mediante un escáner configurado.
-4. Auditoría y políticas de administración.
-5. Replicación entre registros.
+### Desventajas
 
-### 8.4. Desventajas de Harbor
-
-1. Instalación más compleja.
-2. Mayor consumo de recursos.
-3. Necesidad de administrar varios componentes.
-4. Puede resultar excesivo para una práctica que solo requiere almacenar y recuperar imágenes.
+- No administra agentes
+- No permite descubrimiento A2A
+- No gestiona capacidades
 
 ---
 
-## 9. Herramienta seleccionada
+## 5.2 Service Registry
 
-Para este proyecto se seleccionó Docker Registry, utilizando la implementación de código abierto del proyecto Distribution.
+Permite registrar servicios para descubrimiento automático.
 
-La selección se debe a que permite demostrar las funciones principales de un registro privado sin desplegar una plataforma empresarial completa.
+Ejemplos:
 
-Docker Registry permite almacenar imágenes, organizarlas mediante nombres y etiquetas, recuperarlas desde otros equipos autorizados y utilizar almacenamiento persistente.
+- Consul
+- Netflix Eureka
+- Apache ZooKeeper
 
-Además, puede configurarse mediante Docker Compose y archivos YAML, lo que facilita documentar y repetir el despliegue.
+### Ventajas
 
----
+- Descubrimiento dinámico
+- Balanceo de carga
+- Alta disponibilidad
 
-## 10. Justificación
+### Desventajas
 
-Docker Registry fue seleccionado por las siguientes razones:
-
-1. **Simplicidad:** permite comprender las funciones básicas de un registro.
-2. **Código abierto:** puede utilizarse sin depender de una plataforma propietaria.
-3. **Compatibilidad:** se integra con los comandos habituales de Docker.
-4. **Contenerización:** puede ejecutarse dentro de un contenedor.
-5. **Configuración reproducible:** permite definir el servicio mediante un archivo YAML.
-6. **Ambiente aislado:** puede operar sin conexión a Internet cuando las imágenes y dependencias necesarias están disponibles localmente.
-7. **Valor académico:** permite realizar pruebas de publicación, consulta y recuperación de imágenes.
-8. **Posibilidad de ampliación:** puede complementarse con TLS, autenticación y herramientas de seguridad.
-
-Harbor podría considerarse posteriormente si el proyecto necesita administración avanzada de usuarios, auditoría y análisis de vulnerabilidades.
+- Orientado a microservicios
+- No gestiona agentes inteligentes
 
 ---
 
-## 11. Seguridad del Registro
+## 5.3 Agent Registry
 
-El Registro debe protegerse porque almacena imágenes que contienen aplicaciones y dependencias utilizadas por otros servicios.
+Almacena información relacionada con agentes.
 
-Entre las medidas recomendadas se encuentran:
+Puede registrar:
 
-1. Configurar autenticación y autorización cuando el servicio sea compartido.
-2. Utilizar HTTPS con certificados TLS cuando se permita el acceso por red.
-3. Verificar la procedencia y el digest de las imágenes.
-4. Evitar almacenar contraseñas y claves privadas dentro de las imágenes.
-5. Mantener actualizadas las imágenes y sus dependencias.
-6. Restringir el acceso al puerto del registro.
-7. Realizar copias de seguridad del almacenamiento persistente.
-8. Documentar las versiones publicadas y los cambios realizados.
+- Nombre del agente
+- Identificador
+- Versión
+- Capacidades
+- Herramientas
+- Modelo
+- Dependencias
+- Estado
+- Endpoint
+- Políticas
 
-Una instalación básica con HTTP y sin autenticación puede servir para pruebas locales controladas, pero no debe exponerse a una red no confiable.
+### Ventajas
 
----
+- Descubrimiento de agentes
+- Integración con A2A
+- Integración con AgentOps
+- Gestión de capacidades
 
-## 12. Consideraciones para un ambiente aislado
+### Desventajas
 
-Para trabajar sin conexión a Internet es necesario preparar previamente el entorno.
-
-Se deben obtener las imágenes de contenedores necesarias, transferirlas al equipo aislado y cargarlas en Docker antes de iniciar el servicio.
-
-También se deben verificar las dependencias, configuraciones y archivos YAML que requiere el proyecto.
-
-Un registro local no garantiza por sí mismo que todas las aplicaciones funcionen sin Internet. Los modelos, bibliotecas, bases de datos y servicios externos necesarios también deben estar disponibles localmente.
-
----
-
-## 13. Conclusiones de la investigación
-
-La investigación permitió identificar la importancia del Registro dentro de AgentOps como componente encargado de almacenar y distribuir artefactos utilizados por los agentes inteligentes.
-
-Docker Registry y Harbor ofrecen alternativas de código abierto para administrar imágenes de contenedores. Docker Registry destaca por su sencillez y bajo nivel de complejidad, mientras que Harbor incorpora funciones más avanzadas de administración y seguridad.
-
-Para este proyecto se seleccionó Docker Registry porque permite estudiar las operaciones esenciales de un registro mediante Docker Compose y archivos YAML. Además, puede utilizarse en un ambiente aislado si se preparan previamente las imágenes y dependencias necesarias.
-
-Finalmente, el Registro contribuye a la organización, disponibilidad y trazabilidad de los artefactos, pero necesita complementarse con medidas de seguridad, respaldos y procedimientos de actualización.
+- Menor madurez tecnológica
+- Requiere personalización
 
 ---
 
-## 14. Referencias
+# 6. Herramientas Open Source Analizadas
 
-1. CNCF Distribution. (s. f.). *Distribution Registry*. <https://distribution.github.io/distribution/>
-2. CNCF Distribution. (s. f.). *Deploy a registry server*. <https://distribution.github.io/distribution/about/deploying/>
-3. Harbor Project. (s. f.). *Harbor Documentation*. <https://goharbor.io/docs/>
-4. Docker. (s. f.). *Docker Engine*. <https://docs.docker.com/engine/>
-5. Docker. (s. f.). *Docker Compose*. <https://docs.docker.com/compose/>
-6. YAML. (s. f.). *The Official YAML Web Site*. <https://yaml.org/>
-7. Open Container Initiative. (s. f.). *Image Specification*. <https://github.com/opencontainers/image-spec>
-8. Open Container Initiative. (s. f.). *Distribution Specification*. <https://github.com/opencontainers/distribution-spec/>
+## Docker Registry
+
+Docker Registry es un registro open source orientado al almacenamiento de imágenes Docker.
+
+### Ventajas
+
+- Instalación sencilla
+- Bajo consumo de recursos
+- Fácil integración con Docker Compose
+
+### Desventajas
+
+- Sin gestión de agentes
+- Sin descubrimiento A2A
+- Sin catálogo de capacidades
+
+---
+
+## Harbor
+
+Harbor es una plataforma empresarial open source para almacenamiento y gestión de artefactos OCI.
+
+### Características
+
+- Interfaz gráfica
+- Control de acceso
+- Gestión de usuarios
+- Auditoría
+- Versionamiento
+- Replicación
+- Trazabilidad
+
+### Ventajas
+
+- Seguridad avanzada
+- Mayor trazabilidad
+- Versionamiento robusto
+- Integración empresarial
+
+### Desventajas
+
+- Mayor complejidad
+- Mayor consumo de recursos
+
+---
+
+## Agent Registry
+
+Implementación especializada orientada a arquitecturas AgentOps.
+
+### Ventajas
+
+- Compatible con A2A
+- Compatible con MCP
+- Gestión de capacidades
+
+### Desventajas
+
+- Requiere desarrollo adicional
+
+---
+
+# 7. Comparación de Herramientas
+
+| Característica | Docker Registry | Harbor | Agent Registry |
+|---------------|----------------|---------|---------------|
+| Código Abierto | Sí | Sí | Sí |
+| Versionamiento | Sí | Sí | Sí |
+| Integridad | Básica | Avanzada | Configurable |
+| Gestión de Agentes | No | Parcial | Sí |
+| Descubrimiento A2A | No | No | Sí |
+| Auditoría | Limitada | Sí | Configurable |
+| Control de acceso | Básico | Avanzado | Configurable |
+| Integración MCP | No | Parcial | Sí |
+| Integración AgentOps | Baja | Alta | Alta |
+
+---
+
+# 8. Herramienta Seleccionada
+
+## Harbor
+
+Harbor fue seleccionado por ofrecer capacidades avanzadas de almacenamiento, administración, seguridad, trazabilidad y versionamiento de artefactos.
+
+Además:
+
+- Es Open Source.
+- Funciona sobre Linux.
+- Puede desplegarse mediante Docker Compose.
+- Utiliza archivos YAML.
+- Puede operar en ambientes aislados.
+- Facilita la administración de artefactos utilizados por agentes.
+
+---
+
+# 9. Justificación
+
+Harbor fue seleccionado porque cubre una mayor cantidad de requerimientos asociados al Registro dentro de AgentOps.
+
+Las razones principales son:
+
+- Control de versiones.
+- Integridad de artefactos.
+- Auditoría.
+- Trazabilidad.
+- Control de acceso.
+- Operación sobre contenedores.
+- Compatibilidad con Docker Compose.
+- Compatibilidad con entornos Linux.
+- Posibilidad de integración con MCP y A2A.
+
+---
+
+# 10. Propuesta para INEGI
+
+```text
+                MCP Server
+                     |
+                A2A Registry
+                     |
+     --------------------------------
+     |              |              |
+  Agente A      Agente B      Agente C
+                     |
+                     |
+                  Harbor
+       (Registro de artefactos)
+```
+
+# 11. Seguridad del Registro
+
+Se recomienda implementar:
+
+- Control de acceso basado en roles.
+- HTTPS/TLS.
+- Gestión de usuarios.
+- Auditoría.
+- Firmas digitales.
+- Validación de procedencia.
+- Restricción de puertos.
+- Backups.
+- Monitoreo continuo.
+
+---
+
+# 12. Conclusiones
+
+El Registro dentro de AgentOps va más allá de un repositorio tradicional de imágenes.
+
+Existen diferentes tipos de Registry y cada uno cumple una función específica dentro de arquitecturas modernas basadas en agentes.
+
+Harbor constituye una alternativa open source adecuada para implementar la función de Registro debido a sus capacidades de administración, seguridad, trazabilidad y versionamiento.
+
+---
+
+# 13. Implementación Propuesta
+
+## Tecnologías
+
+- Ubuntu Linux
+- Docker Engine
+- Docker Compose
+- Harbor
+- YAML
+- GitHub
+- Markdown
+
+## Funciones demostradas
+
+- Publicación de artefactos.
+- Versionamiento.
+- Gestión de repositorios.
+- Trazabilidad.
+- Control de acceso.
+- Recuperación de versiones.
+
+---
+
+# 14. Cumplimiento de Requerimientos
+
+| Requerimiento | Cumplimiento |
+|--------------|-------------|
+| Open Source | Harbor |
+| Linux | Ubuntu |
+| Docker Compose | Sí |
+| YAML | Sí |
+| Ambiente aislado | Sí |
+| Versionamiento | Sí |
+| Integridad | Sí |
+| Trazabilidad | Sí |
+| Integración MCP | Posible |
+| Integración A2A | Posible |
+
+---
+
+# 15. Integración del Registro con MCP y A2A
+
+El Registro no funciona de manera aislada.
+
+MCP proporciona herramientas y capacidades a los agentes.
+
+A2A permite el descubrimiento e interoperabilidad de agentes.
+
+Harbor implementa el componente de Registro almacenando y versionando los artefactos utilizados por dichos agentes.
+
+---
+
+# 16. Resultados de la Implementación
+
+Durante la fase práctica se implementó Harbor sobre Ubuntu Linux utilizando Docker Compose y archivos YAML.
+
+Se realizaron las siguientes actividades:
+
+- Despliegue de Harbor.
+- Creación del proyecto `inegi-agentops`.
+- Construcción de la imagen `agente-censo:v1`.
+- Publicación de `agente-censo:v1`.
+- Construcción de la imagen `agente-censo:v2`.
+- Publicación de `agente-censo:v2`.
+
+Las pruebas permitieron validar:
+
+- Publicación de artefactos.
+- Registro centralizado.
+- Versionamiento.
+- Integridad mediante digest SHA256.
+- Gestión de proyectos.
+- Trazabilidad.
+
+---
+
+# 17. Conclusión Final
+
+La investigación permitió identificar que Registry no representa una única tecnología, sino un conjunto de soluciones con diferentes responsabilidades dentro de AgentOps.
+
+Asimismo, se determinó que MCP, A2A y Registro son componentes complementarios.
+
+Finalmente, la implementación de Harbor permitió validar el almacenamiento, administración y versionamiento de artefactos mediante las versiones `agente-censo:v1` y `agente-censo:v2`, cumpliendo los objetivos definidos para el componente Registro dentro de AgentOps.
