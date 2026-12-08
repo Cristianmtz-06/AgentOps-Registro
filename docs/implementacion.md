@@ -1,286 +1,310 @@
 # Implementación del Registro en AgentOps
 
-## 1. Objetivo
+# 1. Objetivo
 
-Implementar y verificar un servicio de Registro utilizando Docker Registry para almacenar y recuperar imágenes de contenedores dentro de una arquitectura AgentOps.
+Implementar y verificar un componente de Registro para AgentOps utilizando Harbor como plataforma Open Source para el almacenamiento, administración y versionamiento de artefactos utilizados por agentes inteligentes.
 
----
-
-## 2. Tecnologías utilizadas
-
-1. Windows 11.
-2. Docker Desktop.
-3. Docker Compose.
-4. Docker Registry.
-5. YAML.
-6. GitHub.
-7. Markdown.
-
-Docker Desktop proporciona el entorno para ejecutar contenedores en Windows. Para cumplir con el requisito de utilizar contenedores sobre un kernel Linux, se debe comprobar que Docker Desktop esté utilizando su backend de Linux.
+La implementación busca demostrar el uso de tecnologías de contenerización compatibles con Linux, Docker Compose y archivos YAML, permitiendo además la operación en ambientes aislados.
 
 ---
 
-## 3. Estructura del proyecto
+# 2. Tecnologías utilizadas
 
-El proyecto se organizó siguiendo la estructura recomendada para proyectos de ciencia de datos e inteligencia artificial.
+Las tecnologías utilizadas durante la implementación fueron:
+
+- Ubuntu Linux (WSL2).
+- Docker Engine.
+- Docker Compose.
+- Harbor v2.14.0.
+- YAML.
+- GitHub.
+- Markdown.
+
+La elección de estas tecnologías se realizó considerando los requerimientos establecidos para la implementación de soluciones Open Source orientadas a AgentOps.
+
+---
+
+# 3. Arquitectura implementada
 
 ```text
-AgentOps-Registro/
-├── assets/
-├── ci-cd/
-├── config/
-├── deployment/
-├── docs/
-│   ├── investigacion.md
-│   ├── implementacion.md
-│   ├── etica.md
-│   └── conclusiones.md
-├── frontend/
-├── models/
-├── monitoring/
-├── notebooks/
-├── pipelines/
-├── scripts/
-├── src/
-├── tests/
-├── README.md
-└── docker-compose.yml
+Ubuntu Linux
+      |
+Docker Engine
+      |
+Docker Compose
+      |
+Harbor
+      |
+Registro de artefactos
 ```
 
-Las carpetas se pueden ampliar conforme se agreguen nuevas funciones al proyecto.
+En esta arquitectura Docker proporciona el entorno de ejecución de contenedores, Docker Compose permite administrar servicios mediante archivos YAML y Harbor implementa las funciones de Registro.
 
 ---
 
-## 4. Configuración del Registro
+# 4. Instalación del entorno
 
-Se utiliza Docker Registry como servicio para almacenar y distribuir imágenes de contenedores.
+## 4.1 Preparación de Ubuntu
 
-El servicio se define mediante un archivo YAML que permite indicar la imagen, el nombre del contenedor, los puertos y las opciones de ejecución.
+Se utilizó Ubuntu Linux ejecutado mediante WSL2.
 
-### 4.1. Archivo `docker-compose.yml`
-
-```yaml
-services:
-  registry:
-    image: registry:2
-    container_name: agentops-registry
-    ports:
-      - "5000:5000"
-    restart: unless-stopped
-    volumes:
-      - registry_data:/var/lib/registry
-
-volumes:
-  registry_data:
-```
-
-El volumen `registry_data` permite conservar los datos del Registro aunque se elimine o se vuelva a crear el contenedor.
-
-Esta configuración es apropiada para un laboratorio local controlado. No incluye autenticación ni TLS y, por tanto, no debe exponerse directamente a redes no confiables.
-
----
-
-## 5. Despliegue
-
-Desde la terminal, ubicada en el directorio donde se encuentra el archivo `docker-compose.yml`, se ejecuta:
+La instalación fue validada mediante:
 
 ```bash
-docker compose up -d
+uname -a
 ```
 
-Este comando crea e inicia el servicio en segundo plano.
+y mediante la ejecución de contenedores de prueba.
 
-Para comprobar el estado del contenedor se utiliza:
+---
+
+## 4.2 Verificación de Docker
+
+Validación realizada con:
+
+```bash
+docker --version
+```
+
+Resultado esperado:
+
+```text
+Docker version 29.x
+```
+
+---
+
+## 4.3 Verificación de Docker Compose
+
+Validación realizada con:
+
+```bash
+docker compose version
+```
+
+Resultado esperado:
+
+```text
+Docker Compose version
+```
+
+---
+
+## 4.4 Prueba de contenedores
+
+Para confirmar el funcionamiento de Docker se ejecutó:
+
+```bash
+docker run hello-world
+```
+
+La ejecución correcta confirmó la operación del motor de contenedores.
+
+---
+
+# 5. Implementación de Harbor
+
+Harbor fue seleccionado por ofrecer capacidades avanzadas de administración de artefactos orientadas a entornos empresariales y arquitecturas AgentOps.
+
+## Componentes desplegados
+
+Durante la instalación se desplegaron los siguientes servicios:
+
+- harbor-core
+- harbor-db
+- harbor-jobservice
+- harbor-portal
+- harbor-log
+- registry
+- registryctl
+- redis
+- nginx
+
+La instalación se realizó utilizando Docker Compose.
+
+---
+
+# 6. Configuración
+
+La configuración principal se realizó mediante el archivo:
+
+```text
+harbor.yml
+```
+
+El cual fue utilizado para definir:
+
+- Hostname.
+- Servicios internos.
+- Configuración de almacenamiento.
+- Control de acceso.
+- Parámetros de despliegue.
+
+La configuración se basa en archivos YAML, cumpliendo los requerimientos establecidos para la práctica.
+
+---
+
+# 7. Validación de la plataforma
+
+Después de la instalación se verificó el estado de los servicios mediante:
 
 ```bash
 docker ps
 ```
 
-También se puede revisar el estado de los servicios de Compose con:
+La salida mostró los servicios de Harbor en ejecución.
 
-```bash
-docker compose ps
-```
-
----
-
-## 6. Verificación del servicio
-
-Para comprobar la disponibilidad del Registro, se accede a la siguiente dirección desde el equipo local:
+Posteriormente se accedió a:
 
 ```text
-http://localhost:5000/v2/
+http://localhost
 ```
 
-También se puede realizar la consulta desde una terminal:
+permitiendo ingresar a la interfaz de administración.
 
-```bash
-curl http://localhost:5000/v2/
+---
+
+# 8. Creación del proyecto
+
+Con la plataforma operativa se creó el proyecto privado:
+
+```text
+inegi-agentops
 ```
 
-Una respuesta `{}` indica que el endpoint de la API del Registro respondió correctamente.
+Este proyecto funciona como contenedor lógico para organizar artefactos, versiones y repositorios asociados a la práctica.
 
-Para consultar los registros del servicio se puede ejecutar:
+---
+
+# 9. Construcción del artefacto
+
+Se construyó una imagen Docker de prueba denominada:
+
+```text
+agente-censo:v1
+```
+
+utilizando un Dockerfile básico.
+
+La construcción fue realizada mediante:
 
 ```bash
-docker compose logs registry
+docker build -t agente-censo:v1 .
 ```
 
 ---
 
-## 7. Prueba de almacenamiento de imágenes
+# 10. Publicación del artefacto
 
-Para comprobar que el Registro permite almacenar imágenes, se utiliza una imagen de ejemplo.
-
-### 7.1. Obtener una imagen
+Después de autenticar el cliente Docker contra Harbor se ejecutó:
 
 ```bash
-docker pull hello-world
+docker push
 ```
 
-Este comando necesita conexión a Internet si la imagen no está disponible localmente.
+publicando la imagen dentro del proyecto:
 
-### 7.2. Etiquetar la imagen
-
-```bash
-docker tag hello-world localhost:5000/hello-world:v1
+```text
+inegi-agentops
 ```
 
-Este comando asigna un nombre y una etiqueta a la imagen para identificar el repositorio privado.
+El repositorio generado fue:
 
-### 7.3. Publicar la imagen
-
-```bash
-docker push localhost:5000/hello-world:v1
+```text
+agente-censo
 ```
-
-El comando envía la imagen al Registro local.
-
-### 7.4. Consultar los repositorios
-
-```bash
-curl http://localhost:5000/v2/_catalog
-```
-
-Una respuesta esperada es:
-
-```json
-{
-  "repositories": [
-    "hello-world"
-  ]
-}
-```
-
-La respuesta anterior es el resultado esperado de la prueba. Debe utilizarse como resultado real únicamente si se obtuvo al ejecutar el comando.
 
 ---
 
-## 8. Prueba de recuperación de una imagen
+# 11. Versionamiento
 
-Para comprobar que la imagen puede recuperarse desde el Registro, primero se elimina la etiqueta local:
+Una de las funciones principales del Registro consiste en administrar múltiples versiones de un mismo artefacto.
 
-```bash
-docker image rm localhost:5000/hello-world:v1
+Para validar esta funcionalidad se publicaron dos versiones:
+
+```text
+agente-censo:v1
 ```
 
-Después se recupera la imagen:
+y
 
-```bash
-docker pull localhost:5000/hello-world:v1
+```text
+agente-censo:v2
 ```
 
-Si el comando termina correctamente, se habrá comprobado que el Registro permite recuperar la imagen almacenada.
-
-Esta prueba elimina la etiqueta local del repositorio privado, pero no elimina el contenido guardado en el volumen del Registro.
+La plataforma Harbor almacenó ambas versiones dentro del mismo repositorio.
 
 ---
 
-## 9. Persistencia de los datos
+# 12. Integridad y trazabilidad
 
-El volumen `registry_data` permite conservar las imágenes fuera de la capa temporal del contenedor.
+Harbor genera identificadores únicos para cada artefacto mediante digest SHA256.
 
-Para verificar la persistencia, se puede reiniciar el servicio:
+Esto permite:
 
-```bash
-docker compose restart
-```
+- Verificar integridad.
+- Detectar modificaciones.
+- Mantener trazabilidad.
+- Garantizar procedencia.
 
-Después se consulta nuevamente el catálogo:
-
-```bash
-curl http://localhost:5000/v2/_catalog
-```
-
-Si el repositorio sigue apareciendo, se habrá comprobado que los datos permanecen disponibles después del reinicio.
+Estas capacidades son fundamentales dentro de AgentOps.
 
 ---
 
-## 10. Preparación para trabajar sin conexión a Internet
+# 13. Operación en ambientes aislados
 
-Para utilizar el Registro en un ambiente aislado, primero se deben preparar las imágenes necesarias en un equipo con acceso a Internet.
+La instalación inicial requiere acceso a Internet para descargar dependencias e imágenes.
 
-Por ejemplo, para exportar la imagen de Registry:
+Sin embargo, una vez desplegado Harbor y almacenados los artefactos necesarios, la plataforma puede operar dentro de una red aislada.
 
-```bash
-docker pull registry:2
-docker save -o registry-image.tar registry:2
-```
+Esto permite:
 
-El archivo generado se transfiere al equipo aislado mediante un medio autorizado.
+- Distribuir artefactos.
+- Recuperar versiones.
+- Mantener repositorios privados.
+- Ejecutar despliegues reproducibles.
 
-En el equipo aislado se carga la imagen:
-
-```bash
-docker load -i registry-image.tar
-```
-
-También se deben transferir y cargar las imágenes que se utilizarán para las pruebas, como `hello-world`.
-
-Una vez que las imágenes estén disponibles localmente, se puede iniciar el servicio sin descargarlas de Internet.
-
-**Importante:** no basta con desconectar Internet. Antes deben estar disponibles todas las imágenes y dependencias necesarias para ejecutar el laboratorio.
+sin depender permanentemente de Internet.
 
 ---
 
-## 11. Seguridad
+# 14. Evidencias obtenidas
 
-Para mejorar la seguridad del Registro se recomienda:
+Durante la práctica se obtuvieron las siguientes evidencias:
 
-1. Restringir el acceso al servicio.
-2. Utilizar TLS cuando se permita el acceso desde otros equipos.
-3. Configurar autenticación y autorización para ambientes compartidos.
-4. Verificar la procedencia y los digests de las imágenes.
-5. Mantener las imágenes actualizadas.
-6. No incluir credenciales dentro de las imágenes.
-7. Realizar copias de seguridad del volumen persistente.
-
-La configuración mostrada utiliza HTTP y no tiene autenticación, por lo que debe limitarse a pruebas locales controladas.
-
----
-
-## 12. Evidencias de implementación
-
-Para documentar la práctica se recomienda agregar capturas de pantalla de los siguientes elementos:
-
-1. Archivo YAML de configuración.
-2. Servicio iniciado correctamente.
-3. Salida del comando `docker ps`.
-4. Respuesta del endpoint `/v2/`.
-5. Publicación de la imagen mediante `docker push`.
-6. Consulta del catálogo de repositorios.
-7. Recuperación de la imagen mediante `docker pull`.
-8. Prueba de persistencia después del reinicio.
-9. Operación del servicio con las imágenes preparadas sin conexión a Internet.
-
-Las capturas deben corresponder a las pruebas realmente ejecutadas.
+1. Docker instalado correctamente.
+2. Docker Compose operativo.
+3. Ejecución de contenedores.
+4. Harbor instalado y funcionando.
+5. Proyecto privado `inegi-agentops`.
+6. Repositorio `agente-censo`.
+7. Publicación de artefactos.
+8. Versiones `v1` y `v2`.
+9. Gestión de artefactos desde Harbor.
 
 ---
 
-## 13. Conclusión
+# 15. Resultados
 
-La implementación permite estudiar el funcionamiento de Docker Registry como componente de almacenamiento y distribución de imágenes dentro de AgentOps.
+La implementación permitió validar:
 
-Mediante Docker Compose y YAML se define el servicio, mientras que los comandos de Docker permiten publicar, consultar y recuperar imágenes.
+- Registro de artefactos.
+- Publicación de contenedores.
+- Versionamiento.
+- Control de acceso.
+- Trazabilidad.
+- Integridad mediante SHA256.
+- Administración de proyectos.
+- Compatibilidad con Docker Compose.
+- Uso de YAML.
+- Operación sobre Linux.
 
-Las pruebas de funcionamiento, persistencia y operación sin conexión permiten comprobar las capacidades del Registro y documentar sus limitaciones.
+---
+
+# 16. Conclusión
+
+La implementación práctica permitió validar Harbor como herramienta Open Source para el componente Registro dentro de AgentOps.
+
+Las pruebas realizadas demostraron la capacidad de almacenar, administrar, versionar y distribuir artefactos mediante una plataforma compatible con Linux, Docker Compose y archivos YAML.
+
+La publicación de las versiones `agente-censo:v1` y `agente-censo:v2` dentro del proyecto `inegi-agentops` permitió comprobar las capacidades de versionamiento, trazabilidad e integridad requeridas para un Registro moderno dentro de arquitecturas basadas en agentes.
