@@ -125,6 +125,18 @@ La documentación completa se encuentra en:
 - `docs/etica.md`
 
 ---
+## Evidencias
+
+Las evidencias de la implementación se encuentran disponibles en:
+
+- assets/evidencias/01-dockervalidacion.jpg
+- assets/evidencias/02.harborFuncionando.jpg
+- assets/evidencias/03-dashboardHarbor.jpg
+- assets/evidencias/04-proyecto-inegi-agentops.jpg
+- assets/evidencias/05-repositorioagentecenso.jpg
+- assets/evidencias/06-VersionamientoV1-V2.jpg
+
+Estas evidencias documentan la instalación de Docker, el despliegue de Harbor, la creación del proyecto `inegi-agentops`, la publicación del repositorio `agente-censo` y la validación del versionamiento mediante las versiones `v1` y `v2`.
 
 ## Estado Actual
 
